@@ -83,7 +83,7 @@ export default async function FinancesPage(props: PageProps<"/dashboard/finances
               <Download /> Export CSV
             </a>
           </Button>
-          <SyncButton />
+          <SyncButton lastSyncAt={sync?.lastSyncAt?.toISOString() ?? null} />
         </div>
       </div>
 
