@@ -54,7 +54,10 @@ Récapitulatif financier par bien, alimenté **uniquement** par l'API Hostaway e
 
 - première fois : `pnpm hostaway:sync --full` (tout l'historique et les réservations à venir, ≈ 2 min) ;
 - bouton « Actualiser depuis Hostaway » sur la page Finances (incrémental) ;
-- chaque nuit à 3 h UTC via la tâche planifiée Vercel (`vercel.json` → `crons`), qui appelle `/api/cron/hostaway` avec `Authorization: Bearer $CRON_SECRET`. Vercel ne lance les tâches planifiées que sur le **déploiement de production** : sur une preview (staging), utilisez le bouton.
+- automatiquement à chaque ouverture du tableau de bord (et au retour sur l'onglet ou l'app) : `AutoSync` appelle `/api/hostaway/auto-sync`, ignoré si la dernière synchro date de moins de 5 minutes ou si une synchro est en cours ; la page se met à jour seule. Fonctionne aussi sur staging, sans tâche planifiée ;
+- chaque nuit à 3 h UTC, en secours, via la tâche planifiée Vercel (`vercel.json` → `crons`), qui appelle `/api/cron/hostaway` avec `Authorization: Bearer $CRON_SECRET` (production uniquement).
+
+Le client Hostaway (`src/lib/hostaway.ts`) ne dépasse jamais 12 requêtes / 10 s (limites Hostaway : 15 / 10 s par IP, 20 / 10 s par compte).
 
 **Schéma** : six tables (`bien`, `hostaway_listing`, `reservation`, `hostaway_state`, `bien_charge`, `bien_charge_version`), créées par `pnpm db:push`. Si le port 5432 est bloqué, appliquez dans l'ordre `prisma/sql/2026-11-finances.sql`, `2026-11-finances-2.sql`, `2026-11-finances-3.sql` et `2026-11-finances-4.sql` (ajouts uniquement) : `pnpm tsx --env-file=.env scripts/apply-sql.ts prisma/sql/<fichier>.sql <fragment-d-hôte-attendu>`, puis `pnpm hostaway:sync` pour remplir les nouvelles colonnes.
 

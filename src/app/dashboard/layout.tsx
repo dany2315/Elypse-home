@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Monogram } from "@/components/brand/logo";
+import { AutoSync } from "@/components/dashboard/auto-sync";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { requireSession } from "@/lib/auth";
@@ -25,6 +26,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         </div>
         <div className="gold-hairline h-px opacity-40" />
       </header>
+      <AutoSync />
       {children}
     </div>
   );

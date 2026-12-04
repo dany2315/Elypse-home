@@ -20,7 +20,7 @@ personnelle.
 - `includeResources=1` renvoie un `financeField` **vide** sur ce compte, et `reservationFees` est vide
   aussi. Le détail financier exige donc un appel par réservation (≈ 0,3 s).
 - Le détail n'est lu que pour les séjours (`new`, `modified`, et `cancelled` avec `totalPrice` ≠ 0),
-  puis relu seulement quand `updatedOn` change. Synchro complète ≈ 2 min ; synchro nocturne ≈ 15 s.
+  puis relu seulement quand `updatedOn` change. Synchro complète ≈ 2 min ; synchro incrémentale ≈ 15 s.
 
 ## Filtres « Dans quel mois compter un séjour ? » et « Réservations annulées »
 

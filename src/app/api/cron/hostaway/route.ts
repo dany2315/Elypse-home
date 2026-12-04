@@ -1,6 +1,6 @@
 import { syncHostaway } from "@/lib/finances/sync";
 
-// Synchro nocturne (vercel.json → crons). Lecture seule côté Hostaway.
+// Synchro de secours chaque nuit (vercel.json → crons) ; la synchro courante se fait à l'ouverture du tableau de bord. Lecture seule côté Hostaway.
 export const maxDuration = 300;
 
 /**

@@ -6,6 +6,7 @@
  *   `TokenStore` (en base pour l'app, voir src/lib/finances/sync.ts) et réutilisé ;
  *   il n'est redemandé que s'il manque ou sur une réponse 401.
  * - Lecture paginée (limit / offset) des listings et des réservations.
+ * - Débit limité à 12 requêtes / 10 s (limites Hostaway : 15 / 10 s par IP, 20 / 10 s par compte).
  * - Nouvelles tentatives avec attente sur 429 (rate limit) et erreurs 5xx / réseau.
  *
  * Aucune méthode d'écriture n'est exposée : seules des requêtes GET partent vers
@@ -56,6 +57,32 @@ export type HostawayClientOptions = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Limite de débit Hostaway : 15 requêtes / 10 s par IP et 20 / 10 s par compte.
+ * On reste à 12 / 10 s (fenêtre glissante, partagée par tout le processus), pour garder
+ * de la marge sans jamais dépendre des réponses 429.
+ */
+const RATE_WINDOW_MS = 10_000;
+const RATE_MAX = 12;
+const recentCalls: number[] = [];
+let rateQueue: Promise<void> = Promise.resolve();
+
+function rateLimit(): Promise<void> {
+  const slot = rateQueue.then(async () => {
+    for (;;) {
+      const now = Date.now();
+      while (recentCalls.length && now - recentCalls[0] >= RATE_WINDOW_MS) recentCalls.shift();
+      if (recentCalls.length < RATE_MAX) {
+        recentCalls.push(now);
+        return;
+      }
+      await sleep(RATE_WINDOW_MS - (now - recentCalls[0]) + 50);
+    }
+  });
+  rateQueue = slot.catch(() => {});
+  return slot;
+}
+
 export function createHostawayClient(opts: HostawayClientOptions) {
   const accountId = opts.accountId ?? process.env.HOSTAWAY_ACCOUNT_ID;
   const apiKey = opts.apiKey ?? process.env.HOSTAWAY_API_KEY;
@@ -103,6 +130,7 @@ export function createHostawayClient(opts: HostawayClientOptions) {
     let lastError: unknown;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
+        await rateLimit();
         const res = await doFetch();
         if (res.status !== 429 && res.status < 500) return res;
         lastError = new HostawayError(`HTTP ${res.status}`, res.status);
