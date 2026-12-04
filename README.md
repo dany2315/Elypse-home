@@ -54,7 +54,7 @@ Récapitulatif financier par bien, alimenté **uniquement** par l'API Hostaway e
 
 - première fois : `pnpm hostaway:sync --full` (tout l'historique et les réservations à venir, ≈ 2 min) ;
 - bouton « Actualiser depuis Hostaway » sur la page Finances (incrémental) ;
-- automatiquement à chaque ouverture du tableau de bord (et au retour sur l'onglet ou l'app) : `AutoSync` appelle `/api/hostaway/auto-sync`, ignoré si la dernière synchro date de moins de 5 minutes ou si une synchro est en cours ; la page se met à jour seule. Fonctionne aussi sur staging, sans tâche planifiée ;
+- automatiquement à chaque ouverture du tableau de bord (et au retour sur l'onglet ou l'app) : `AutoSync` appelle `/api/hostaway/auto-sync`, ignoré si la dernière synchro date de moins de 30 s ; si une synchro est déjà en cours, la route attend sa fin. Une pastille « Actualisation Hostaway… » s'affiche en bas à droite et la page se met à jour seule. Fonctionne aussi sur staging, sans tâche planifiée ;
 - chaque nuit à 3 h UTC, en secours, via la tâche planifiée Vercel (`vercel.json` → `crons`), qui appelle `/api/cron/hostaway` avec `Authorization: Bearer $CRON_SECRET` (production uniquement).
 
 Le client Hostaway (`src/lib/hostaway.ts`) ne dépasse jamais 12 requêtes / 10 s (limites Hostaway : 15 / 10 s par IP, 20 / 10 s par compte).
